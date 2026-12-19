@@ -7,7 +7,7 @@ on:
 jobs:
     build:
     runs-on: ubuntu-latest
-         steps:
+   steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Set up JDK 17
@@ -16,4 +16,4 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       ​- name: Build with Gradle
-        run: gradle assembleDebug
+      run: gradle assembleDebug
