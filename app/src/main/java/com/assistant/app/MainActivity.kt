@@ -1,4 +1,4 @@
-package com.assistant.app
+
 package com.assistant.app
 
 import android.app.Activity
