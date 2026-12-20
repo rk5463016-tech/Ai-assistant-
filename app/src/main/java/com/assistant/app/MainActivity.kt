@@ -1,5 +1,5 @@
 
-package com.assistant.app
+package com.example.aiapp
 
 import android.app.Activity
 import android.os.Bundle
