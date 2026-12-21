@@ -1,15 +1,10 @@
-
 package com.example.aiapp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,59 +43,51 @@ fun VirtualHomeScreen() {
         modifier = Modifier.fillMaxSize(),
         color = Color(0xFF101A35)
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(background)
-                .padding(24.dp)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+            Text(
+                text = "MY VIRTUAL HOME",
+                color = Color(0xFFB9C8FF),
+                fontSize = 14.sp,
+                letterSpacing = 3.sp
+            )
+
+            Text(
+                text = "Kittu & Kitty",
+                color = Color.White,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 10.dp)
+            )
+
+            Text(
+                text = "Your little AI companions are waiting!",
+                color = Color(0xFFD5D9EA),
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(top = 12.dp)
             ) {
-                Text(
-                    text = "MY VIRTUAL HOME",
-                    color = Color(0xFFB9C8FF),
-                    fontSize = 14.sp,
-                    letterSpacing = 3.sp
-                )
-
-                Text(
-                    text = "Kittu & Kitty",
-                    color = Color.White,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 14.dp)
-                )
-
-                Text(
-                    text = "Your little AI companions are waiting!",
-                    color = Color(0xFFD5D9EA),
-                    fontSize = 15.sp,
-                    modifier = Modifier.padding(top = 10.dp)
-                )
-
-                Text(
-                    text = "🐱     🐱",
-                    fontSize = 64.sp,
-                    modifier = Modifier.padding(top = 40.dp, bottom = 30.dp)
-                )
-
-                Text(
-                    text = "3D VIRTUAL WORLD",
-                    color = Color(0xFF9FB5FF),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text(
-                    text = "Our virtual home is being prepared...",
-                    color = Color.LightGray,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 12.dp)
-                )
+                VirtualWorld3DScene()
             }
+
+            Text(
+                text = "3D VIRTUAL WORLD",
+                color = Color(0xFF9FB5FF),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(8.dp)
+            )
         }
     }
 }
