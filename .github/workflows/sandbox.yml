@@ -1,0 +1,63 @@
+name: AI Assistant TEST
+on:
+  push:
+    branches: ['test/ai-assistant-sandbox']
+    paths:
+      - 'sandbox/**'
+      - '.github/workflows/sandbox.yml'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+          cache-disabled: true
+      - name: Build separate debug application
+        run: gradle -p sandbox assembleDebug --no-daemon --stacktrace
+      - name: Verify final APK
+        run: |
+          set -euo pipefail
+          apk=AI-Assistant-TEST.apk
+          cp sandbox/build/outputs/apk/debug/*.apk "$apk"
+          tools="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          "$tools" verify --print-certs "$apk"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > packaged.xml
+          python3 sandbox/check_apk.py "$apk" packaged.xml
+          git diff --exit-code -- app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-Assistant-TEST
+          path: AI-Assistant-TEST.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Test both presets across process restarts on a fresh virtual phone
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager --install 'emulator' "$image"
+          echo no | avdmanager create avd --name test35 --package "$image" --device pixel_6
+          if [ -e /dev/kvm ]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          emulator -avd test35 -port 5554 -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          timeout 180 adb -s emulator-5554 wait-for-device
+          for i in {1..100}; do
+            test "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 && break
+            sleep 3
+          done
+          python3 sandbox/check_restart.py AI-Assistant-TEST.apk
