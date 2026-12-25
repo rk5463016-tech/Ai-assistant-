@@ -31,10 +31,13 @@ def find(label):
         for elem in ET.fromstring(xml).iter('node'):
             if elem.get('text') == label:
                 return elem
+    print('Test UI labels:', [e.get('text') for e in ET.fromstring(xml).iter('node')
+                              if e.get('package') == ID and e.get('text')])
+    print('App stack trace:', shell('logcat', '-b', 'crash', '-d', '-t', '30'))
     raise AssertionError('UI label missing: ' + label)
 
 
-assert shell('getprop', 'ro.kernel.qemu') == '1'
+assert '1' in (shell('getprop', 'ro.kernel.qemu'), shell('getprop', 'ro.boot.qemu'))
 assert ID not in shell('pm', 'list', 'packages', ID)
 assert 'Success' in adb('install', sys.argv[1])
 shell('input', 'keyevent', 'KEYCODE_WAKEUP')
