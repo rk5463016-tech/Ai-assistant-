@@ -34,6 +34,7 @@ jobs:
           "$tools" verify --print-certs "$apk"
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > packaged.xml
           python3 sandbox/check_apk.py "$apk" packaged.xml
+          python3 sandbox/check_rules.py "$apk" "$(dirname "$tools")/aapt2"
           git diff --exit-code -- app
       - uses: actions/upload-artifact@v4
         with:
@@ -50,7 +51,8 @@ jobs:
           sdkmanager --install 'emulator' "$image"
           echo no | avdmanager create avd --name test35 --package "$image" --device pixel_6
           if [ -e /dev/kvm ]; then
-            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
           fi
           emulator -avd test35 -port 5554 -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator_pid=$!
