@@ -5,6 +5,11 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDR
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
 export ANDROID_SERIAL=emulator-5554
 mkdir -p "$ANDROID_AVD_HOME"
+# Headless QEMU links the PulseAudio client library even with audio output off.
+sudo apt-get -qq -o Acquire::Retries=3 update
+sudo apt-get -qq -o Acquire::Retries=3 install -y --no-install-recommends \
+  libpulse0 libgl1 libegl1 libnss3 libxi6 libxcomposite1 libxcursor1 libxdamage1 \
+  libxtst6 libxrandr2 libxkbcommon-x11-0 libxcb-cursor0 libx11-xcb1 libvulkan1
 image='system-images;android-35;google_apis;x86_64'
 sdkmanager --install 'emulator' "$image" > "$RUNNER_TEMP/sdk.log" || { tail -c 1500 "$RUNNER_TEMP/sdk.log"; exit 1; }
 echo no | avdmanager create avd --name test35 --package "$image" --device pixel_6
@@ -13,6 +18,7 @@ if [ -e /dev/kvm ]; then
   sudo chgrp "$(id -gn)" /dev/kvm
   sudo chmod g+rw /dev/kvm
 fi
+ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | grep 'not found' || true
 emulator -version
 emulator -accel-check
 emulator -list-avds
